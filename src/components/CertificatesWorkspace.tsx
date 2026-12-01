@@ -14,7 +14,7 @@ const safe = (value:string) => value.replace(/[&<>"']/g, c => ({"&":"&amp;","<":
 const dateLabel = (value:string) => value ? new Date(value+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}) : "—";
 
 export default function CertificatesWorkspace({students,branch}:{students:Student[];branch:string}) {
- const [certificates,setCertificates] = useState<Certificate[]>(initial);
+ const [certificates,setCertificates] = useState<Certificate[]>(initial);\n const [loaded,setLoaded] = useState(false);
  const [query,setQuery] = useState("");
  const [branchFilter,setBranchFilter] = useState("All branches");
  const [typeFilter,setTypeFilter] = useState("All types");
@@ -22,8 +22,8 @@ export default function CertificatesWorkspace({students,branch}:{students:Studen
  const [preview,setPreview] = useState<Certificate|null>(null);
  const [notice,setNotice] = useState("");
  const [form,setForm] = useState({studentId:"",type:"Course Completion",issueDate:today(),remarks:"Successfully completed the prescribed course."});
- useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)setCertificates(JSON.parse(raw))}catch{setCertificates(initial)}},[]);
- useEffect(()=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(certificates))},[certificates]);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)setCertificates(JSON.parse(raw))}catch{setCertificates(initial)}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem(STORAGE_KEY,JSON.stringify(certificates))},[certificates,loaded]);
  const scoped = students.filter(s=>branch==="All Branches"||s.branch===branch);
  const filtered = useMemo(()=>certificates.filter(c=>(branch==="All Branches"||c.branch===branch)&&(branchFilter==="All branches"||c.branch===branchFilter)&&(typeFilter==="All types"||c.type===typeFilter)&&[c.number,c.studentName,c.studentId,c.course,c.branch].some(v=>v.toLowerCase().includes(query.toLowerCase()))),[certificates,branch,branchFilter,typeFilter,query]);
  const nextNumber = () => { const year=new Date().getFullYear(); const count=certificates.filter(c=>c.number.includes("/"+year+"/")).length+1; return "INS/CERT/"+year+"/"+String(count).padStart(3,"0"); };
