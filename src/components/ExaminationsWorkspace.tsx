@@ -29,7 +29,7 @@ export default function ExaminationsWorkspace({students,branch}:Props){
  const examMarks=active?marks.filter(m=>m.examId===active.id):[];
  const markFor=(id:string)=>examMarks.find(m=>m.studentId===id);
  const results=candidates.map(s=>({student:s,mark:markFor(s.id)})).filter(x=>x.mark&&x.mark.score!==null) as {student:Student;mark:Mark&{score:number}}[];
- const savedCount=results.length,passed=results.filter(x=>x.mark.score>=active.passMarks).length;
+ const savedCount=results.length,passed=results.filter(x=>x.mark.score>=(active?.passMarks??0)).length;
  function saveExam(ev:React.FormEvent){ev.preventDefault();const max=Number(form.maxMarks),pass=Number(form.passMarks);if(!form.name.trim()||!form.batch.trim()||!Number.isInteger(max)||max<1||!Number.isInteger(pass)||pass<0||pass>max){setNotice("Check exam name, maximum marks and pass marks.");return}
  const item:Exam={id:editing||"EX-"+Date.now(),...form,name:form.name.trim(),maxMarks:max,passMarks:pass};setExams(p=>editing?p.map(e=>e.id===editing?item:e):[item,...p]);setSelected(item.id);setModal(false);setNotice("Exam saved.");}
  function editExam(e:Exam){setEditing(e.id);setForm({name:e.name,course:e.course,branch:e.branch,batch:e.batch,date:e.date,maxMarks:String(e.maxMarks),passMarks:String(e.passMarks),status:e.status});setModal(true)}
