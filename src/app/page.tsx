@@ -28,7 +28,7 @@ const initialStudents:Student[] = [
 ];
 const courses=["DCA","ADCA","Advanced Excel","Tally Prime","Graphic Design","Web Development","Programming in C","Computer Fundamentals"];
 const batches=["DCA-MOR-01","DCA-EVE-01","ADCA-MOR-01","ADCA-EVE-01","EXL-MOR-01","EXL-AFT-01","TLY-AFT-01","GD-MOR-01","WEB-EVE-01"];
-const navGroups=[{label:"OVERVIEW",items:[["Dashboard",LayoutDashboard],["Branches",GitBranch]]},{label:"ACADEMIC",items:[["Students",Users],["Admissions",UserPlus],["Courses",BookOpen],["Batches",Layers],["Classrooms",DoorOpen],["Attendance",CalendarCheck],["Examinations",ClipboardList],["Certificates",Award]]},{label:"FINANCE & PEOPLE",items:[["Fees & Payments",Wallet],["Staff",GraduationCap],["Reports",BarChart3]]},{label:"SYSTEM",items:[["Notifications",Bell],["Settings",Settings]]}] as const;
+const navGroups=[{label:"OVERVIEW",items:[["Dashboard",LayoutDashboard],["Branches",GitBranch]]},{label:"ACADEMIC",items:[["Students",Users],["Admissions",UserPlus],["Courses",BookOpen],["Batches",Layers],["Classrooms",DoorOpen],["Attendance",CalendarCheck],["Examinations",ClipboardList],["Certificates",Award]]},{label:"FINANCE & PEOPLE",items:[["Fees & Payments",Wallet],["Staff",GraduationCap],["Reports",BarChart3]]},{label:"SYSTEM",items:[["Notifications",Bell],["User management",Users],["Settings",Settings]]}] as const;
 const roleEmails:Record<Role,string>={Owner:"owner@demo.com","Branch Manager":"manager@demo.com",Receptionist:"reception@demo.com",Teacher:"teacher@demo.com",Student:"student@demo.com"};
 const initials=(s:string)=>s.split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase();
 const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
