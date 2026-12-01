@@ -14,7 +14,8 @@ const safe = (value:string) => value.replace(/[&<>"']/g, c => ({"&":"&amp;","<":
 const dateLabel = (value:string) => value ? new Date(value+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"}) : "—";
 
 export default function CertificatesWorkspace({students,branch}:{students:Student[];branch:string}) {
- const [certificates,setCertificates] = useState<Certificate[]>(initial);\n const [loaded,setLoaded] = useState(false);
+ const [certificates,setCertificates] = useState<Certificate[]>(initial);
+ const [loaded,setLoaded] = useState(false);
  const [query,setQuery] = useState("");
  const [branchFilter,setBranchFilter] = useState("All branches");
  const [typeFilter,setTypeFilter] = useState("All types");
