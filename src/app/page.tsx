@@ -52,7 +52,7 @@ export default function Home(){
  const id=editingId||"INS-"+String(Math.max(2400,...students.map(s=>Number(s.id.replace("INS-",""))||2400))+1);
  const record:Student={...form,id,admissionDate:editingId?(students.find(s=>s.id===editingId)?.admissionDate||today()):today(),total,paid};
  setStudents(prev=>editingId?prev.map(s=>s.id===editingId?record:s):[record,...prev]);setModal(null);setSelectedId(id);setPage("Students");setNotice(editingId?"Student record updated.":"Student added successfully.");}
- function reset(){setStudents(initialStudents);setBranch("All Branches");setSelectedId(null);localStorage.removeItem("instituteos_students");localStorage.removeItem("instituteos_payments");setNotice("Demo data restored.");}
+ function reset(){setStudents(initialStudents);setBranch("All Branches");setSelectedId(null);["instituteos_students","instituteos_payments","instituteos_attendance","instituteos_courses","instituteos_batches","instituteos_classrooms","instituteos_exams","instituteos_exam_marks","instituteos_certificates","instituteos_staff_v1","instituteos_salary_payments_v1","instituteos_notification_preferences","instituteos_notification_read","instituteos_users","instituteos_settings"].forEach(key=>localStorage.removeItem(key));setNotice("All demo modules restored to sample defaults.");}
  function recordPayment(studentId:string,amount:number){setStudents(prev=>prev.map(s=>s.id===studentId?{...s,paid:Math.min(s.total,s.paid+amount)}:s));}
  function assignStudentBatch(studentId:string,course:string,batch:string){setStudents(prev=>prev.map(s=>s.id===studentId?{...s,course,batch}:s));}
  function openProfile(id:string){setSelectedId(id);setPage("Student profile")}
