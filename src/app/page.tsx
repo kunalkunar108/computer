@@ -36,10 +36,10 @@ const today=()=>new Date().toISOString().slice(0,10);
 const blankForm=()=>({name:"",phone:"",email:"",gender:"",dob:"",course:"DCA",branch:"Dumka",batch:"DCA-MOR-01",total:"9000",paid:"0",address:"",guardian:"",guardianPhone:"",status:"Active" as Status});
 export default function Home(){
  const [role,setRole]=useState<Role>("Owner"),[logged,setLogged]=useState(false),[email,setEmail]=useState(roleEmails.Owner),[password,setPassword]=useState("demo123");
- const [branch,setBranch]=useState("All Branches"),[page,setPage]=useState("Dashboard"),[students,setStudents]=useState<Student[]>(initialStudents),[query,setQuery]=useState(""),[mobileOpen,setMobileOpen]=useState(false);
+ const [branch,setBranch]=useState("All Branches"),[page,setPage]=useState("Dashboard"),[students,setStudents]=useState<Student[]>(initialStudents),[studentsLoaded,setStudentsLoaded]=useState(false),[query,setQuery]=useState(""),[mobileOpen,setMobileOpen]=useState(false);
  const [modal,setModal]=useState<"add"|"edit"|"admission"|null>(null),[form,setForm]=useState(blankForm()),[editingId,setEditingId]=useState<string|null>(null),[selectedId,setSelectedId]=useState<string|null>(null),[statusFilter,setStatusFilter]=useState("All statuses"),[courseFilter,setCourseFilter]=useState("All courses"),[branchFilter,setBranchFilter]=useState("All branches"),[notice,setNotice]=useState("");
- useEffect(()=>{const saved=localStorage.getItem("instituteos_students");if(saved){try{setStudents(JSON.parse(saved))}catch{setStudents(initialStudents)}}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_students",JSON.stringify(students))},[students]);
+ useEffect(()=>{try{const saved=localStorage.getItem("instituteos_students");if(saved)setStudents(JSON.parse(saved))}catch{setStudents(initialStudents)}finally{setStudentsLoaded(true)}},[]);
+ useEffect(()=>{if(studentsLoaded)localStorage.setItem("instituteos_students",JSON.stringify(students))},[students,studentsLoaded]);
  useEffect(()=>{if(!notice)return;const timer=window.setTimeout(()=>setNotice(""),3000);return()=>window.clearTimeout(timer)},[notice]);
  const visible=useMemo(()=>students.filter(s=>(branch==="All Branches"||s.branch===branch)&&(branchFilter==="All branches"||s.branch===branchFilter)&&(statusFilter==="All statuses"||s.status===statusFilter)&&(courseFilter==="All courses"||s.course===courseFilter)&&[s.name,s.id,s.course,s.batch,s.phone].some(v=>v.toLowerCase().includes(query.toLowerCase()))),[students,branch,branchFilter,statusFilter,courseFilter,query]);
  const scoped=students.filter(s=>branch==="All Branches"||s.branch===branch),active=scoped.filter(s=>s.status==="Active").length,pending=scoped.reduce((a,s)=>a+s.total-s.paid,0);
