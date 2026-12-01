@@ -17,11 +17,11 @@ const blank=():Form=>({name:"",branch:"Dumka",type:"Computer Lab",capacity:"30",
 const days=(s:string)=>s.split(/[–,-]/).map(x=>x.trim().toLowerCase()).filter(Boolean);
 const time=(s:string)=>{const m=s.match(/(\d{1,2}):(\d{2})/g);if(!m||m.length<2)return null;return m.map(v=>{const [h,mi]=v.split(":").map(Number);return h*60+mi})};
 export default function ClassroomWorkspace({branch}:{branch:string}){
- const [rooms,setRooms]=useState<Room[]>(seedRooms),[batches,setBatches]=useState<Batch[]>([]);
+ const [rooms,setRooms]=useState<Room[]>(seedRooms),[batches,setBatches]=useState<Batch[]>([]),[loaded,setLoaded]=useState(false);
  const [form,setForm]=useState<Form>(blank()),[editing,setEditing]=useState<string|null>(null),[modal,setModal]=useState(false);
  const [query,setQuery]=useState(""),[status,setStatus]=useState("All statuses"),[notice,setNotice]=useState("");
- useEffect(()=>{try{const r=localStorage.getItem("instituteos_classrooms"),b=localStorage.getItem("instituteos_batches");if(r)setRooms(JSON.parse(r));if(b)setBatches(JSON.parse(b))}catch{}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_classrooms",JSON.stringify(rooms))},[rooms]);
+ useEffect(()=>{try{const r=localStorage.getItem("instituteos_classrooms"),b=localStorage.getItem("instituteos_batches");if(r)setRooms(JSON.parse(r));if(b)setBatches(JSON.parse(b))}catch{}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_classrooms",JSON.stringify(rooms))},[rooms,loaded]);
  const visible=useMemo(()=>rooms.filter(r=>(branch==="All Branches"||r.branch===branch)&&(status==="All statuses"||r.status===status)&&[r.name,r.branch,r.type,r.equipment].join(" ").toLowerCase().includes(query.toLowerCase())),[rooms,branch,status,query]);
  const roomBatches=(r:Room)=>batches.filter(b=>b.branch===r.branch&&b.classroom.toLowerCase()===r.name.toLowerCase()&&b.status==="Active");
  function openNew(){setEditing(null);setForm(blank());setModal(true)}
