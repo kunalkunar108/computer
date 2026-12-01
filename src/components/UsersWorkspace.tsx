@@ -16,9 +16,9 @@ const seeds:DemoUser[]=[
 ];
 const empty=():DemoUser=>({id:"",name:"",email:"",phone:"",role:"Receptionist",branch:"Dumka",status:"Active",lastActive:"Never",permissions:[...roleDefaults.Receptionist]});
 export default function UsersWorkspace({branch}:{branch:string}){
- const [users,setUsers]=useState<DemoUser[]>(seeds),[query,setQuery]=useState(""),[roleFilter,setRoleFilter]=useState("All roles"),[statusFilter,setStatusFilter]=useState("All statuses"),[modal,setModal]=useState(false),[draft,setDraft]=useState<DemoUser>(empty()),[editing,setEditing]=useState(false),[notice,setNotice]=useState("");
- useEffect(()=>{try{const raw=localStorage.getItem("instituteos_users");if(raw)setUsers(JSON.parse(raw))}catch{}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_users",JSON.stringify(users))},[users]);
+ const [users,setUsers]=useState<DemoUser[]>(seeds),[loaded,setLoaded]=useState(false),[query,setQuery]=useState(""),[roleFilter,setRoleFilter]=useState("All roles"),[statusFilter,setStatusFilter]=useState("All statuses"),[modal,setModal]=useState(false),[draft,setDraft]=useState<DemoUser>(empty()),[editing,setEditing]=useState(false),[notice,setNotice]=useState("");
+ useEffect(()=>{try{const raw=localStorage.getItem("instituteos_users");if(raw)setUsers(JSON.parse(raw))}catch{}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_users",JSON.stringify(users))},[users,loaded]);
  const visible=useMemo(()=>users.filter(u=>(branch==="All Branches"||u.branch==="All Branches"||u.branch===branch)&&(roleFilter==="All roles"||u.role===roleFilter)&&(statusFilter==="All statuses"||u.status===statusFilter)&&[u.name,u.email,u.phone,u.id].join(" ").toLowerCase().includes(query.toLowerCase())),[users,branch,roleFilter,statusFilter,query]);
  const active=users.filter(u=>u.status==="Active").length;
  const openNew=()=>{setDraft(empty());setEditing(false);setModal(true)};
