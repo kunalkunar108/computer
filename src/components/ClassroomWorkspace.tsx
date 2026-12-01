@@ -34,7 +34,7 @@ export default function ClassroomWorkspace({branch}:{branch:string}){
  if(enrolled>0&&cap<enrolled){setNotice("Room capacity cannot be lower than the number of assigned active batches' combined capacity.");return}
  setRooms(p=>editing?p.map(r=>r.id===editing?room:r):[room,...p]);setModal(false);setNotice("Classroom saved.");
  }
- function assignRoom(batchId:string,roomName:string){const next=batches.map(b=>b.id===batchId?{...b,classroom:roomName}:b);setBatches(next);localStorage.setItem("instituteos_batches",JSON.stringify(next));setNotice("Batch classroom assignment updated.");}
+ function assignRoom(batchId:string,roomName:string){if(!loaded)return;const next=batches.map(b=>b.id===batchId?{...b,classroom:roomName}:b);setBatches(next);localStorage.setItem("instituteos_batches",JSON.stringify(next));setNotice("Batch classroom assignment updated.");}
  function hasConflict(batch:Batch,roomName:string){const proposed=time(batch.timing);if(!proposed)return false;return batches.some(other=>other.id!==batch.id&&other.status==="Active"&&other.branch===batch.branch&&other.classroom.toLowerCase()===roomName.toLowerCase()&&days(other.days).some(d=>days(batch.days).includes(d))&&(()=>{const t=time(other.timing);return !!t&&proposed[0]<t[1]&&t[0]<proposed[1]})())}
  return <div className="classroom-workspace">
   <div className="stats">
