@@ -19,7 +19,7 @@ const initialPayments:Payment[] = [
  {id:"PAY-1009",studentId:"INS-2408",studentName:"Neha Kumari",branch:"Ranchi",amount:12000,method:"Bank Transfer",reference:"TXN-DEMO-1009",date:"2026-11-05",note:"First installment"}
 ];
 export default function FeesWorkspace({students,onPayment,branch}:Props){
- const [payments,setPayments]=useState<Payment[]>(initialPayments);
+ const [payments,setPayments]=useState<Payment[]>(initialPayments),[loaded,setLoaded]=useState(false);
  const [tab,setTab]=useState<"overview"|"collect"|"pending"|"history">("overview");
  const [search,setSearch]=useState("");
  const [method,setMethod]=useState<Payment["method"]>("Cash");
@@ -30,8 +30,8 @@ export default function FeesWorkspace({students,onPayment,branch}:Props){
  const [filter,setFilter]=useState("All methods");
  const [receipt,setReceipt]=useState<Payment|null>(null);
  const [message,setMessage]=useState("");
- useEffect(()=>{try{const saved=localStorage.getItem("instituteos_payments");if(saved)setPayments(JSON.parse(saved))}catch{}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_payments",JSON.stringify(payments))},[payments]);
+ useEffect(()=>{try{const saved=localStorage.getItem("instituteos_payments");if(saved)setPayments(JSON.parse(saved))}catch{}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_payments",JSON.stringify(payments))},[payments,loaded]);
  const scoped=students.filter(s=>branch==="All Branches"||s.branch===branch);
  const scopedPayments=payments.filter(p=>branch==="All Branches"||p.branch===branch);
  const collected=scoped.reduce((sum,s)=>sum+s.paid,0);
