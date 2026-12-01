@@ -13,11 +13,11 @@ const money=(n:number)=>"₹"+n.toLocaleString("en-IN");
 const blankC=():CourseForm=>({name:"",code:"",duration:"6 months",fee:"",description:"",status:"Active"});
 const blankB=():BatchForm=>({name:"",code:"",course:"DCA",branch:"Dumka",instructor:"",classroom:"",days:"Mon – Fri",timing:"09:00 – 10:30",capacity:"30",status:"Active"});
 export default function CoursesBatchesWorkspace({students,branch,onAssign}:Props){
- const [tab,setTab]=useState<"courses"|"batches">("courses"),[courses,setCourses]=useState<Course[]>(seedCourses),[batches,setBatches]=useState<Batch[]>(seedBatches);
+ const [tab,setTab]=useState<"courses"|"batches">("courses"),[courses,setCourses]=useState<Course[]>(seedCourses),[batches,setBatches]=useState<Batch[]>(seedBatches),[loaded,setLoaded]=useState(false);
  const [search,setSearch]=useState(""),[status,setStatus]=useState("All statuses"),[courseModal,setCourseModal]=useState(false),[batchModal,setBatchModal]=useState(false),[assigning,setAssigning]=useState<string|null>(null),[assignStudent,setAssignStudent]=useState(""),[notice,setNotice]=useState("");
  const [cf,setCf]=useState<CourseForm>(blankC()),[bf,setBf]=useState<BatchForm>(blankB()),[editC,setEditC]=useState<string|null>(null),[editB,setEditB]=useState<string|null>(null);
- useEffect(()=>{try{const c=localStorage.getItem("instituteos_courses"),b=localStorage.getItem("instituteos_batches");if(c)setCourses(JSON.parse(c));if(b)setBatches(JSON.parse(b))}catch{}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_courses",JSON.stringify(courses))},[courses]);useEffect(()=>{localStorage.setItem("instituteos_batches",JSON.stringify(batches))},[batches]);
+ useEffect(()=>{try{const c=localStorage.getItem("instituteos_courses"),b=localStorage.getItem("instituteos_batches");if(c)setCourses(JSON.parse(c));if(b)setBatches(JSON.parse(b))}catch{}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_courses",JSON.stringify(courses))},[courses,loaded]);useEffect(()=>{if(loaded)localStorage.setItem("instituteos_batches",JSON.stringify(batches))},[batches,loaded]);
  const vc=useMemo(()=>courses.filter(c=>(status==="All statuses"||c.status===status)&&[c.name,c.code].join(" ").toLowerCase().includes(search.toLowerCase())),[courses,status,search]);
  const vb=useMemo(()=>batches.filter(b=>(branch==="All Branches"||b.branch===branch)&&(status==="All statuses"||b.status===status)&&[b.name,b.code,b.course,b.instructor].join(" ").toLowerCase().includes(search.toLowerCase())),[batches,branch,status,search]);
  const field=(label:string,node:React.ReactNode)=><div className="form-field"><label className="field-label">{label}</label>{node}</div>;
