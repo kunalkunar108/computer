@@ -16,13 +16,13 @@ const blank=():ExamForm=>({name:"",course:"DCA",branch:"Dumka",batch:"DCA-MOR-01
 const grade=(score:number,max:number)=>{const p=score/max*100;return p>=90?"A+":p>=80?"A":p>=70?"B":p>=60?"C":p>=40?"D":"F"};
 const pct=(score:number,max:number)=>Math.round(score/max*100);
 export default function ExaminationsWorkspace({students,branch}:Props){
- const [exams,setExams]=useState<Exam[]>(seedExams),[marks,setMarks]=useState<Mark[]>([]);
+ const [exams,setExams]=useState<Exam[]>(seedExams),[marks,setMarks]=useState<Mark[]>([]),[loaded,setLoaded]=useState(false);
  const [selected,setSelected]=useState("EX-002"),[tab,setTab]=useState<"exams"|"marks"|"results">("exams");
  const [form,setForm]=useState<ExamForm>(blank()),[editing,setEditing]=useState<string|null>(null),[modal,setModal]=useState(false);
  const [query,setQuery]=useState(""),[notice,setNotice]=useState("");
- useEffect(()=>{try{const e=localStorage.getItem("instituteos_exams"),m=localStorage.getItem("instituteos_exam_marks");if(e)setExams(JSON.parse(e));if(m)setMarks(JSON.parse(m))}catch{}},[]);
- useEffect(()=>{localStorage.setItem("instituteos_exams",JSON.stringify(exams))},[exams]);
- useEffect(()=>{localStorage.setItem("instituteos_exam_marks",JSON.stringify(marks))},[marks]);
+ useEffect(()=>{try{const e=localStorage.getItem("instituteos_exams"),m=localStorage.getItem("instituteos_exam_marks");if(e)setExams(JSON.parse(e));if(m)setMarks(JSON.parse(m))}catch{}finally{setLoaded(true)}},[]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_exams",JSON.stringify(exams))},[exams,loaded]);
+ useEffect(()=>{if(loaded)localStorage.setItem("instituteos_exam_marks",JSON.stringify(marks))},[marks,loaded]);
  const visible=useMemo(()=>exams.filter(e=>(branch==="All Branches"||e.branch===branch)&&[e.name,e.course,e.batch,e.branch].join(" ").toLowerCase().includes(query.toLowerCase())),[exams,branch,query]);
  const active=exams.find(e=>e.id===selected)||visible[0]||exams[0];
  const candidates=active?students.filter(s=>s.branch===active.branch&&(s.batch===active.batch||s.course===active.course)&&s.status!=="Completed"):[];
